@@ -1,0 +1,33 @@
+name: Windows RDP with bore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rdp:
+    runs-on: windows-latest
+    timeout-minutes: 360 # En fazla 6 saat
+
+    steps:
+      - name: Enable RDP and set password
+        shell: pwsh
+        run: |
+          $pass = "GuvenliSifre123!"
+          $secPass = ConvertTo-SecureString $pass -AsPlainText -Force
+          $user = "runneradmin"
+          if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
+            New-LocalUser -Name $user -Password $secPass -FullName $user -PasswordNeverExpires
+            Add-LocalGroupMember -Group "Administrators" -Member $user
+          } else {
+            Set-LocalUser -Name $user -Password $secPass
+          }
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Download bore and expose port 3389
+        shell: pwsh
+        run: |
+          # Güncel bore release bağlantısını kontrol edip indirin
+          $url = "https://github.com/ekzhang/bore/releases/latest/download/bore-v0.5.2-x86_64-pc-windows-msvc.exe"
+          Invoke-WebRequest -Uri $url -OutFile "bore.exe"
+          .\bore.exe local 3389 --to bore.pub
