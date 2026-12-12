@@ -1,4 +1,23 @@
-      - name: Start TCP Tunnel
+name: Windows RDP Serveo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rdp:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Enable RDP
         shell: pwsh
         run: |
-          ssh -p 443 -o StrictHostKeyChecking=no -R0:localhost:3389 a.pinggy.io
+          $pass = ConvertTo-SecureString "Sifre12345!" -AsPlainText -Force
+          Set-LocalUser -Name "runneradmin" -Password $pass
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Start Serveo TCP Tunnel
+        shell: pwsh
+        run: |
+          ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=60 -R 0:localhost:3389 serveo.net
