@@ -1,10 +1,25 @@
-      - name: Download latest bore and expose port 3389
+name: Windows RDP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rdp:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Enable RDP
         shell: pwsh
         run: |
-          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/ekzhang/bore/releases/latest"
-          $asset = $release.assets | Where-Object { $_.name -like "*windows*msvc*.exe" } | Select-Object -First 1
-          if (-not $asset) {
-            throw "Windows icin bore binary dosyasi bulunamadi."
-          }
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "bore.exe"
+          $pass = ConvertTo-SecureString "Sifre12345!" -AsPlainText -Force
+          Set-LocalUser -Name "runneradmin" -Password $pass
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Start bore
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/ekzhang/bore/releases/download/v0.6.0/bore-v0.6.0-x86_64-pc-windows-msvc.zip" -OutFile "bore.zip"
+          Expand-Archive -Path "bore.zip" -DestinationPath "." -Force
           .\bore.exe local 3389 --to bore.pub
