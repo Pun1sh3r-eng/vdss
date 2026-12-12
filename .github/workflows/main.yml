@@ -1,4 +1,4 @@
-name: Windows RDP Serveo
+name: Windows RDP Ngrok
 
 on:
   workflow_dispatch:
@@ -17,7 +17,10 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 
-      - name: Start Serveo TCP Tunnel
+      - name: Download and Start Ngrok
         shell: pwsh
         run: |
-          ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=60 -R 0:localhost:3389 serveo.net
+          Invoke-WebRequest -Uri "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip" -OutFile "ngrok.zip"
+          Expand-Archive -Path "ngrok.zip" -DestinationPath "." -Force
+          ./ngrok.exe config add-authtoken ngrok config add-authtoken 3NMrihShv3CXfs3W6nKbYAzOYNX_4cW1ayXg6aBi8U5J4gd98
+          ./ngrok.exe tcp 3389
