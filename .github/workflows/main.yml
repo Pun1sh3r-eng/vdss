@@ -17,10 +17,10 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 
-      - name: Download and Start Ngrok
+      - name: Start Ngrok
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip" -OutFile "ngrok.zip"
           Expand-Archive -Path "ngrok.zip" -DestinationPath "." -Force
-          ./ngrok.exe config add-authtoken ngrok config add-authtoken 3NMrihShv3CXfs3W6nKbYAzOYNX_4cW1ayXg6aBi8U5J4gd98
+          ./ngrok.exe config add-authtoken 3NMrihShv3CXfs3W6nKbYAzOYNX_4cW1ayXg6aBi8U5J4gd98
           ./ngrok.exe tcp 3389
